@@ -22,6 +22,17 @@ async function createPosts(title)
   return response.json() 
 }
 
+async function patchPosts(id, title) {
+  const response =  await fetch(`http://localhost:3000/posts/${id}`, {
+    method: 'PATCH',
+    headers:{
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({title})
+  })
+  return response.json() 
+}
+
 async function deletePosts(id)
 {
     const response = await fetch(`http://localhost:3000/posts/${id}`, {
@@ -42,6 +53,7 @@ function renderPosts(post)
   const item = document.createElement('li')
   item.textContent = post.title
   list.appendChild(item)
+
   item.addEventListener('click', () => {
    if (!item.querySelector('button')) {
       const delBtn = document.createElement('button')
@@ -54,7 +66,29 @@ function renderPosts(post)
       })
     }
 })
-}
+
+  item.addEventListener('click', (e) => {
+   if (!item.querySelector('form')) {
+      const patchForm = document.createElement('form')
+      const patchInput = document.createElement('input')
+      const patctBtn = document.createElement('button')
+      
+      patctBtn.type = 'submit'
+      patchInput.placeholder = 'Enter new title...'
+      patctBtn.textContent = 'patch'
+      
+      item.appendChild(patchForm)
+      patchForm.appendChild(patchInput)
+      patchForm.appendChild(patctBtn)
+
+      patchForm.addEventListener('submit', async (e) => {
+        e.preventDefault()
+        await patchPosts(post.id, patchInput.value)
+        await loadPosts()
+      })
+    }
+  }) 
+} 
 
 form.addEventListener('submit', async (e) => {
   e.preventDefault()
